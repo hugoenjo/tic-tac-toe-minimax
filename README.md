@@ -1,56 +1,84 @@
-# Tres en raya en Python
+# Tic-Tac-Toe Minimax — an unbeatable, optimized AI
 
-Juego de tres en raya para terminal desarrollado en Python. Permite jugar contra una IA que utiliza el algoritmo **Minimax** para elegir sus movimientos.
+[![Tests](https://github.com/hugoenjo/tic-tac-toe-minimax/actions/workflows/tests.yml/badge.svg)](https://github.com/hugoenjo/tic-tac-toe-minimax/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 
-> Esta rama contiene la versión base del proyecto. La implementación optimizada con poda alfa-beta se mantiene en la rama `mejora-alfa-beta`.
+Terminal tic-tac-toe in pure Python against an AI that never loses. The project starts from a classic **Minimax** search and optimizes it with **alpha-beta pruning, move ordering, a transposition table and board symmetries**, while proving with tests that the optimized AI still plays perfectly.
 
-## Características
+## Results
 
-- Tablero de 3 × 3 y turnos alternos.
-- Detección de victorias y empates.
-- Validación de entradas y casillas ocupadas.
-- Modo jugador contra IA.
-- IA basada en Minimax, que explora las posibles continuaciones para elegir una jugada óptima.
+Choosing the first move on an empty board:
 
-## Requisitos
+| | Classic Minimax | Optimized Minimax |
+|---|---|---|
+| Nodes explored | 549,945 | **241** |
+| Alpha-beta cut-offs | — | 87 |
+| Transposition-table hits | — | 61 |
+| Time | 0.80 s | **0.005 s** |
+| Optimal score | 0 (draw) | 0 (draw) ✅ same |
 
-- Python 3.10 o superior.
-- No requiere dependencias externas.
+**99.96 % fewer nodes, with the same optimal result.**
+*Measured with `python comparar_algoritmos.py`; times depend on the machine.*
 
-## Ejecución
+The test suite checks the optimized search against a reference Minimax on **all 5,478 legal positions** and verifies that the AI forces at least a draw against every possible first move.
 
-Clona el repositorio y entra en la carpeta:
+## Features
+
+- Interactive game: human (X) vs. AI (O). The in-game text is in Spanish.
+- Minimax with alpha-beta pruning.
+- Move ordering: immediate wins, blocks, centre, corners, then edges.
+- Transposition table storing exact scores and lower/upper bounds.
+- Board canonicalization with rotations and reflections, so symmetric positions are solved once.
+- Prefers faster wins and slower losses.
+- Search statistics: nodes, cut-offs and cache hits.
+
+## Requirements
+
+- Python 3.10 or newer.
+- No external dependencies.
+
+## Run it
 
 ```bash
-git clone https://github.com/hugoenjo/program-.git
-cd program-
+git clone https://github.com/hugoenjo/tic-tac-toe-minimax.git
+cd tic-tac-toe-minimax
 python main.py
 ```
 
-En Windows también puedes usar `py main.py`.
+On Windows you can also use `py main.py`. Squares are numbered 1–9; type the number of a free square to play.
 
-## Cómo se juega
+## Tests and benchmark
 
-1. El jugador utiliza **X** y la máquina **O**.
-2. El tablero muestra las posiciones del 1 al 9.
-3. Introduce el número de la casilla libre que quieras ocupar.
-4. La partida termina cuando alguien consigue tres símbolos en línea o se completa el tablero.
-
-## Algoritmo
-
-Minimax evalúa las posibles jugadas hasta el final de la partida. La IA maximiza su puntuación y considera las respuestas del jugador como movimientos que la minimizan. Las victorias, derrotas y empates reciben puntuaciones distintas; además, se favorece ganar antes y retrasar una derrota.
-
-## Estructura
-
-```text
-program-/
-└── main.py
+```bash
+python -m unittest -v          # correctness against reference Minimax
+python comparar_algoritmos.py  # classic vs. optimized benchmark
 ```
 
-## Objetivo de aprendizaje
+Tests run automatically on every push with GitHub Actions.
 
-Este proyecto sirve para practicar lógica de programación, estructuras de datos, recursividad, búsqueda en árboles de juego y control de versiones con Git.
+## How it works
 
-## Autor
+1. **Evaluation:** an O win scores positive, an X win negative; depth is used to prefer quick wins and late losses.
+2. **Alpha-beta pruning:** skips branches that cannot change the final decision.
+3. **Move ordering:** promising moves are searched first, so more branches get pruned.
+4. **Memory:** results and bounds are cached in a transposition table.
+5. **Symmetries:** positions that differ only by a rotation or reflection share one cache entry.
 
-Hugo Enjo
+## Project structure
+
+```text
+tic-tac-toe-minimax/
+├── main.py                 # game and AI
+├── test_minimax.py         # exhaustive correctness tests
+├── comparar_algoritmos.py  # classic vs. optimized benchmark
+└── .github/workflows/      # CI
+```
+
+## Scope and limitations
+
+The board is small enough for the search to solve the whole game, so the speed-ups shown here are specific to this problem and position; they are not a general claim about every search problem.
+
+## Author
+
+**Hugo Enjo** · [GitHub profile](https://github.com/hugoenjo)
