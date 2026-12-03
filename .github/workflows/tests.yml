@@ -1,8 +1,10 @@
-name: Tests Minimax
+name: Tests
 on:
   push:
     branches:
+      - main
       - mejora-alfa-beta
+  pull_request:
   workflow_dispatch:
 jobs:
   tests:

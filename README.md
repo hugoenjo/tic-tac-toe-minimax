@@ -1,73 +1,84 @@
-# Tres en raya — IA optimizada con Minimax
+# Tic-Tac-Toe Minimax — an unbeatable, optimized AI
 
-Implementación de tres en raya para terminal en Python, con una IA basada en **Minimax y poda alfa-beta**. El objetivo del proyecto es estudiar cómo optimizar una búsqueda adversaria sin cambiar el resultado óptimo del algoritmo.
+[![Tests](https://github.com/hugoenjo/tic-tac-toe-minimax/actions/workflows/tests.yml/badge.svg)](https://github.com/hugoenjo/tic-tac-toe-minimax/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 
-## Características
+Terminal tic-tac-toe in pure Python against an AI that never loses. The project starts from a classic **Minimax** search and optimizes it with **alpha-beta pruning, move ordering, a transposition table and board symmetries**, while proving with tests that the optimized AI still plays perfectly.
 
-- Juego interactivo para una persona contra la IA.
-- Minimax con poda alfa-beta.
-- Ordenación de movimientos: victorias inmediatas, bloqueos, centro, esquinas y laterales.
-- Tabla de transposiciones con resultados exactos y cotas inferiores/superiores.
-- Canonización de tableros mediante rotaciones y reflexiones para reutilizar posiciones simétricas.
-- Preferencia por ganar en el menor número de movimientos y retrasar las derrotas.
-- Estadísticas de búsqueda: nodos, podas y aciertos de memoria.
+## Results
 
-## Requisitos
+Choosing the first move on an empty board:
 
-- Python 3.10 o superior.
-- No requiere dependencias externas.
+| | Classic Minimax | Optimized Minimax |
+|---|---|---|
+| Nodes explored | 549,945 | **241** |
+| Alpha-beta cut-offs | — | 87 |
+| Transposition-table hits | — | 61 |
+| Time | 0.80 s | **0.005 s** |
+| Optimal score | 0 (draw) | 0 (draw) ✅ same |
 
-## Instalación y ejecución
+**99.96 % fewer nodes, with the same optimal result.**
+*Measured with `python comparar_algoritmos.py`; times depend on the machine.*
+
+The test suite checks the optimized search against a reference Minimax on **all 5,478 legal positions** and verifies that the AI forces at least a draw against every possible first move.
+
+## Features
+
+- Interactive game: human (X) vs. AI (O). The in-game text is in Spanish.
+- Minimax with alpha-beta pruning.
+- Move ordering: immediate wins, blocks, centre, corners, then edges.
+- Transposition table storing exact scores and lower/upper bounds.
+- Board canonicalization with rotations and reflections, so symmetric positions are solved once.
+- Prefers faster wins and slower losses.
+- Search statistics: nodes, cut-offs and cache hits.
+
+## Requirements
+
+- Python 3.10 or newer.
+- No external dependencies.
+
+## Run it
 
 ```bash
-git clone https://github.com/hugoenjo/program-.git
-cd program-
-git switch mejora-alfa-beta
+git clone https://github.com/hugoenjo/tic-tac-toe-minimax.git
+cd tic-tac-toe-minimax
 python main.py
 ```
 
-En Windows puedes usar `py main.py`.
+On Windows you can also use `py main.py`. Squares are numbered 1–9; type the number of a free square to play.
 
-## Pruebas
-
-La suite compara la búsqueda optimizada con una implementación Minimax de referencia, recorriendo las posiciones legales alcanzables, y comprueba que la IA puede forzar al menos un empate frente a cualquier primera jugada humana.
+## Tests and benchmark
 
 ```bash
-python -m unittest -v
+python -m unittest -v          # correctness against reference Minimax
+python comparar_algoritmos.py  # classic vs. optimized benchmark
 ```
 
-## Comparación de algoritmos
+Tests run automatically on every push with GitHub Actions.
 
-Ejecuta el benchmark desde la raíz del repositorio:
+## How it works
 
-```bash
-python comparar_algoritmos.py
-```
+1. **Evaluation:** an O win scores positive, an X win negative; depth is used to prefer quick wins and late losses.
+2. **Alpha-beta pruning:** skips branches that cannot change the final decision.
+3. **Move ordering:** promising moves are searched first, so more branches get pruned.
+4. **Memory:** results and bounds are cached in a transposition table.
+5. **Symmetries:** positions that differ only by a rotation or reflection share one cache entry.
 
-Compara Minimax clásico con la versión optimizada e informa de puntuación, nodos explorados, podas, reutilizaciones de memoria y tiempo. Los tiempos dependen del equipo y de la carga del sistema; utiliza los resultados de tu propia ejecución al documentar el rendimiento.
-
-## Cómo funciona
-
-1. **Evaluación:** una victoria de O recibe una puntuación positiva y una victoria de X una negativa. La profundidad favorece victorias rápidas y derrotas tardías.
-2. **Poda alfa-beta:** descarta ramas que no pueden mejorar la decisión actual.
-3. **Ordenación:** examina primero movimientos prometedores para aumentar las oportunidades de poda.
-4. **Memoria:** guarda resultados y cotas para evitar repetir trabajo.
-5. **Simetrías:** trata como equivalentes las posiciones que solo difieren por giros o reflejos.
-
-## Estructura
+## Project structure
 
 ```text
-program-/
-├── main.py
-├── test_minimax.py
-├── comparar_algoritmos.py
-└── README.md
+tic-tac-toe-minimax/
+├── main.py                 # game and AI
+├── test_minimax.py         # exhaustive correctness tests
+├── comparar_algoritmos.py  # classic vs. optimized benchmark
+└── .github/workflows/      # CI
 ```
 
-## Alcance y limitaciones
+## Scope and limitations
 
-El tablero es pequeño y el algoritmo resuelve el juego completo mediante búsqueda. Las estadísticas de rendimiento son específicas de cada posición y ejecución; no deben interpretarse como una mejora universal para cualquier problema de búsqueda.
+The board is small enough for the search to solve the whole game, so the speed-ups shown here are specific to this problem and position; they are not a general claim about every search problem.
 
-## Autor
+## Author
 
-Hugo Enjo
+**Hugo Enjo** · [GitHub profile](https://github.com/hugoenjo)
