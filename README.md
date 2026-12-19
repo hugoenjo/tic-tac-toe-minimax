@@ -6,6 +6,8 @@
 
 Terminal tic-tac-toe in pure Python against an AI that never loses. The project starts from a classic **Minimax** search and optimizes it with **alpha-beta pruning, move ordering, a transposition table and board symmetries**, while proving with tests that the optimized AI still plays perfectly.
 
+> **En resumen:** IA imbatible para el tres en raya, en Python puro y sin dependencias. Minimax optimizado con poda alfa-beta, ordenación de jugadas, tabla de transposición y simetrías del tablero: pasa de **549.945 a 241 nodos** para elegir la primera jugada, con el mismo resultado óptimo. Verificada contra un Minimax de referencia en las **5.478 posiciones legales**.
+
 ## Results
 
 Choosing the first move on an empty board:
@@ -74,6 +76,10 @@ tic-tac-toe-minimax/
 ├── comparar_algoritmos.py  # classic vs. optimized benchmark
 └── .github/workflows/      # CI
 ```
+
+## Qué aprendí
+
+Que optimizar sin comprobar es peligroso: cada mejora (la poda, la tabla de transposición, las simetrías) podía cambiar la jugada elegida sin que se notara al jugar, así que comparé la versión optimizada con un Minimax simple en todas las posiciones legales. Lo más delicado fue combinar la tabla de transposición con la poda alfa-beta, porque hay que guardar si cada valor es exacto o solo un límite. Y que el orden en que se exploran las jugadas importa casi tanto como la propia poda.
 
 ## Scope and limitations
 
